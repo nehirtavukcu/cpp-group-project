@@ -1,4 +1,3 @@
-
 #ifndef AUDITLOGGER_H
 #define AUDITLOGGER_H
 
@@ -12,6 +11,8 @@ private:
 public:
     void log(const std::string& message);
     void showLogs() const;
+    const std::vector<std::string>& getLogs() const;
+    void setLogs(const std::vector<std::string>& loadedLogs);
 };
 
 #endif
