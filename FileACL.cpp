@@ -1,4 +1,3 @@
-
 #include "FileACL.h"
 #include <iostream>
 
@@ -9,6 +8,10 @@ FileACL::FileACL(const std::string& filename)
 
 std::string FileACL::getFilename() const {
     return filename;
+}
+
+const std::map<std::string, std::set<Permission>>& FileACL::getAllPermissions() const {
+    return permissions;
 }
 
 void FileACL::grantPermission(const std::string& username, Permission permission) {
@@ -38,6 +41,14 @@ bool FileACL::hasPermission(const std::string& username, Permission permission) 
     }
 
     return it->second.count(permission) > 0;
+}
+
+std::set<Permission> FileACL::getUserPermissions(const std::string& username) const {
+    auto it = permissions.find(username);
+    if (it == permissions.end()) {
+        return {};
+    }
+    return it->second;
 }
 
 void FileACL::showPermissions() const {
