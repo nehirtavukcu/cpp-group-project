@@ -84,12 +84,19 @@ void userMenu(ACLManager& manager) {
 }
 
 int main() {
-    ACLManager manager;
+    ACLManager manager("acl_state.txt");
     int choice = -1;
 
     std::cout << "=========================================\n";
     std::cout << "   OS-ACL Access Control List Manager    \n";
     std::cout << "=========================================\n";
+
+    if (manager.loadFromDisk()) {
+        std::cout << "[INFO] Previous ACL state loaded from 'acl_state.txt'.\n";
+    }
+    else {
+        std::cout << "[INFO] Starting with a clean ACL state.\n";
+    }
 
     while (true) {
         std::cout << "\n--- Main Menu ---\n";
@@ -100,7 +107,8 @@ int main() {
         std::cout << "5. Check Permission\n";
         std::cout << "6. Show File ACL\n";
         std::cout << "7. Show Audit Logs\n";
-        std::cout << "0. Exit\n";
+        std::cout << "8. Save State Now\n";
+        std::cout << "0. Save & Exit\n";
         std::cout << "Choice: ";
 
         if (!(std::cin >> choice)) {
@@ -111,6 +119,9 @@ int main() {
         clearInputBuffer();
 
         if (choice == 0) {
+            if (manager.saveToDisk()) {
+                std::cout << "[INFO] State saved to 'acl_state.txt'.\n";
+            }
             std::cout << "Exiting program...\n";
             break;
         }
@@ -130,7 +141,6 @@ int main() {
             }
             else {
                 manager.addFile(filename);
-                std::cout << "File '" << filename << "' processed.\n";
             }
             break;
 
@@ -161,13 +171,12 @@ int main() {
             std::getline(std::cin, filename);
             Permission perm = selectPermission();
 
-            if (manager.hasPermission(username, filename, perm)) {
-                std::cout << "[ACCESS GRANTED] " << username << " has "
-                    << permissionToString(perm) << " permission on " << filename << ".\n";
+            AccessDecision decision = manager.checkAccessWithReason(username, filename, perm);
+            if (decision.allowed) {
+                std::cout << "[ACCESS GRANTED] " << decision.reason << "\n";
             }
             else {
-                std::cout << "[ACCESS DENIED] " << username << " does NOT have "
-                    << permissionToString(perm) << " permission on " << filename << ".\n";
+                std::cout << "[ACCESS DENIED] " << decision.reason << "\n";
             }
             break;
         }
@@ -182,13 +191,15 @@ int main() {
             manager.showAuditLogs();
             break;
 
+        case 8:
+            if (manager.saveToDisk()) {
+                std::cout << "[INFO] State saved to 'acl_state.txt'.\n";
+            }
+            break;
+
         default:
             std::cout << "Invalid choice! Please select a valid option.\n";
         }
-    }
-
-    return 0;
-}
     }
 
     return 0;
