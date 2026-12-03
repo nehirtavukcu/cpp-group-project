@@ -5,16 +5,26 @@
 #include "AuditLogger.h"
 #include "User.h"
 #include "Permission.h"
+#include "PermissionPolicy.h"
+#include "PersistenceManager.h"
 #include <map>
 #include <string>
 
 class ACLManager {
 private:
     std::map<std::string, FileACL> files;
-    std::map<std::string, User> users; // Kayıtlı kullanıcılar
+    std::map<std::string, User> users;
     AuditLogger auditLogger;
+    PermissionPolicy permissionPolicy;
+    PersistenceManager persistenceManager;
 
 public:
+    ACLManager(const std::string& stateFilePath = "acl_state.txt");
+
+    // Kalıcılık (Kaydet / Yükle)
+    bool saveToDisk() const;
+    bool loadFromDisk();
+
     // Kullanıcı Yönetimi
     void addUser(const std::string& username);
     void removeUser(const std::string& username);
@@ -37,6 +47,12 @@ public:
     );
 
     bool hasPermission(
+        const std::string& username,
+        const std::string& filename,
+        Permission permission
+    ) const;
+
+    AccessDecision checkAccessWithReason(
         const std::string& username,
         const std::string& filename,
         Permission permission
