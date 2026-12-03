@@ -16,12 +16,14 @@ public:
     FileACL(const std::string& filename);
 
     std::string getFilename() const;
+    const std::map<std::string, std::set<Permission>>& getAllPermissions() const;
 
     void grantPermission(const std::string& username, Permission permission);
     void revokePermission(const std::string& username, Permission permission);
-    void removeUser(const std::string& username); // Yeni eklendi
+    void removeUser(const std::string& username);
 
     bool hasPermission(const std::string& username, Permission permission) const;
+    std::set<Permission> getUserPermissions(const std::string& username) const;
     void showPermissions() const;
 };
 
